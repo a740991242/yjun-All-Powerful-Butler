@@ -12,10 +12,12 @@ import {
   upgradeV10Targets,
   upgradeV12Targets,
   upgradeV13Targets,
+  upgradeV14Targets,
   validateTargets,
 } from './model';
 
-export const WISHLIST_KEY = 'all-in-one-butler:finance:wishlist:v13';
+export const WISHLIST_KEY = 'all-in-one-butler:finance:wishlist:v14';
+const V13_KEY = 'all-in-one-butler:finance:wishlist:v13';
 export const WISHLIST_CHANGED = 'finance:wishlist-changed';
 const V12_KEY = 'all-in-one-butler:finance:wishlist:v12';
 const V11_KEY = 'all-in-one-butler:finance:wishlist:v11';
@@ -30,8 +32,8 @@ const V3_KEY = 'all-in-one-butler:finance:wishlist:v3';
 const PREVIOUS_KEY = 'all-in-one-butler:finance:wishlist:v2';
 const LEGACY_KEY = 'all-in-one-butler:finance:wishlist:v1';
 
-export function readWishlist(storage: Pick<Storage, 'getItem'>) {
-  const current = storage.getItem(WISHLIST_KEY);
+function readPreviousWishlist(storage: Pick<Storage, 'getItem'>) {
+  const current = storage.getItem(V13_KEY);
   if (current !== null)
     return { targets: validateTargets(JSON.parse(current)), needsSave: false };
   const v12 = storage.getItem(V12_KEY);
@@ -190,4 +192,12 @@ export function heartTier(gap: null | number): null | number {
   if (gap === null || !Number.isFinite(gap) || gap < 0) return null;
   const tier = [2, 5, 10, 15, 20, 30].findIndex((limit) => gap <= limit);
   return tier === -1 ? 6 : tier;
+}
+
+export function readWishlist(storage: Pick<Storage, 'getItem'>) {
+  const current = storage.getItem(WISHLIST_KEY);
+  if (current !== null)
+    return { targets: validateTargets(JSON.parse(current)), needsSave: false };
+  const previous = readPreviousWishlist(storage);
+  return { targets: upgradeV14Targets(previous.targets), needsSave: true };
 }

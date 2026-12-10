@@ -3,9 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { defaults, evaluate } from './model';
 import { heartTier, readWishlist, WISHLIST_KEY } from './storage';
 
+const resourceTargets = () =>
+  defaults().filter((row) => ['601857', '601899'].includes(row.code));
+
 const latestTargets = () => [
   defaults().find((row) => row.code === '601888'),
   defaults().find((row) => row.code === '601868'),
+  ...resourceTargets(),
 ];
 
 const requestedBanks = () => [
@@ -123,6 +127,8 @@ describe('v3 wishlist migration', () => {
       '600887',
       '601888',
       '601868',
+      '601857',
+      '601899',
     ]);
     for (const target of upgraded.targets.filter(
       (row) => row.rule === 'atMost',
@@ -609,7 +615,7 @@ describe('v12 China Tourism and Energy Engineering target migration', () => {
       note: 'personal',
     };
     expect(migrate([unrelated])).toEqual({
-      targets: [unrelated, tourism(), energy()],
+      targets: [unrelated, tourism(), energy(), ...resourceTargets()],
       needsSave: true,
     });
   });
@@ -632,6 +638,7 @@ describe('v12 China Tourism and Energy Engineering target migration', () => {
       targets: [
         { ...customTourism, price: 50, rule: 'atMost' },
         { ...customEnergy, price: 2, rule: 'atMost' },
+        ...resourceTargets(),
       ],
       needsSave: true,
     });
@@ -657,6 +664,28 @@ describe('v13 removed target migration', () => {
         { code: '601818', price: 2.9, rule: 'atMost', near: 3, note: '' },
         preserved,
       ]),
-    ).toEqual({ targets: [preserved], needsSave: true });
+    ).toEqual({ targets: [preserved, ...resourceTargets()], needsSave: true });
   });
+});
+
+it('migrates v13 once while retaining notes, proximity, and unrelated deletions', () => {
+  const saved = [
+    { code: '601857', price: 9, rule: 'below', near: 7, note: '保留备注' },
+  ];
+  const migrated = readWishlist({
+    getItem: (key) => (key.endsWith(':v13') ? JSON.stringify(saved) : null),
+  });
+  expect(migrated.needsSave).toBe(true);
+  expect(migrated.targets).toEqual([
+    { ...saved[0], price: 8.6, rule: 'atMost' },
+    defaults().find((row) => row.code === '601899'),
+  ]);
+  const edited = migrated.targets
+    .filter((row) => row.code !== '601857')
+    .map((row) => ({ ...row, price: 17 }));
+  expect(
+    readWishlist({
+      getItem: (key) => (key === WISHLIST_KEY ? JSON.stringify(edited) : null),
+    }),
+  ).toEqual({ targets: edited, needsSave: false });
 });

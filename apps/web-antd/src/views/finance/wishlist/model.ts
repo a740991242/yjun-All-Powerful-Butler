@@ -36,6 +36,8 @@ export const catalog = [
   { code: '600887', name: '伊利股份', kind: 'stock', price: 24.5 },
   { code: '601888', name: '中国中免', kind: 'stock', price: 50 },
   { code: '601868', name: '中国能建', kind: 'stock', price: 2 },
+  { code: '601857', name: '中国石油', kind: 'stock', price: 8.6 },
+  { code: '601899', name: '紫金矿业', kind: 'stock', price: 18 },
 ] as const;
 export function defaults(): Target[] {
   return catalog.map((item) => {
@@ -58,8 +60,10 @@ export function defaults(): Target[] {
         '601601',
         '601658',
         '601728',
+        '601857',
         '601868',
         '601888',
+        '601899',
       ].includes(item.code)
     )
       rule = 'atMost';
@@ -335,4 +339,23 @@ export function upgradeV13Targets(input: unknown): Target[] {
         !removed.has(String((target as Record<string, unknown>).code)),
     ),
   );
+}
+
+export function upgradeV14Targets(input: unknown): Target[] {
+  const saved = validateTargets(input);
+  const requested = defaults().filter((target) =>
+    ['601857', '601899'].includes(target.code),
+  );
+  const updated = saved.map((target) => {
+    const preset = requested.find((row) => row.code === target.code);
+    return preset
+      ? { ...target, price: preset.price, rule: preset.rule }
+      : target;
+  });
+  return [
+    ...updated,
+    ...requested.filter(
+      (target) => !saved.some((row) => row.code === target.code),
+    ),
+  ];
 }
