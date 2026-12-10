@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-10",
+  "updatedAt": "2026-12-10",
   "coverage": {
     "codes": [
       "000538",
@@ -7,7 +7,7 @@
       "600690"
     ],
     "from": "2025-09-24",
-    "to": "2026-09-24"
+    "to": "2026-10-30"
   },
   "events": [
     {
@@ -64,6 +64,50 @@
       "source": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESZ_STOCK/2026/2026-9/2026-09-17/12606766.PDF",
       "updatedAt": "2026-11-10",
       "note": "每股税前现金红利 1.038 元；股权登记日 2026-09-23。年度归属按公司实施公告，不按付款年份改写。"
+    },
+    {
+      "id": "public-600219-20261015-exdiv",
+      "code": "600219",
+      "title": "南山铝业：2026 年半年度分红除息",
+      "date": "2026-10-15",
+      "kind": "exdiv",
+      "status": "confirmed",
+      "source": "https://pdf.dfcfw.com/pdf/H2_AN202609291829995663_1.pdf",
+      "updatedAt": "2026-12-10",
+      "note": "每股现金红利 0.265 元（含税），股权登记日为 2026-10-14。"
+    },
+    {
+      "id": "public-600219-20261029-report",
+      "code": "600219",
+      "title": "南山铝业：2026 年第三季度报告披露",
+      "date": "2026-10-29",
+      "kind": "report",
+      "status": "confirmed",
+      "source": "https://pdf.dfcfw.com/pdf/H2_AN202610281831121769_1.pdf",
+      "updatedAt": "2026-12-10",
+      "note": "实际公告日期。"
+    },
+    {
+      "id": "public-000538-20261030-report",
+      "code": "000538",
+      "title": "云南白药：2026 年第三季度报告披露",
+      "date": "2026-10-30",
+      "kind": "report",
+      "status": "confirmed",
+      "source": "https://pdf.dfcfw.com/pdf/H2_AN202610291831180146_1.pdf",
+      "updatedAt": "2026-12-10",
+      "note": "实际公告日期。"
+    },
+    {
+      "id": "public-600690-20261030-report",
+      "code": "600690",
+      "title": "海尔智家：2026 年第三季度报告披露",
+      "date": "2026-10-30",
+      "kind": "report",
+      "status": "confirmed",
+      "source": "https://pdf.dfcfw.com/pdf/H2_AN202610291831174518_1.pdf",
+      "updatedAt": "2026-12-10",
+      "note": "实际公告日期。"
     }
   ]
 }
