@@ -41,12 +41,12 @@ export const DEFAULT_RATES: Record<LoanType, number> = {
 };
 
 export const DEFAULT_MORTGAGE: MortgageInput = {
-  annualRate: DEFAULT_RATES.commercial,
-  downPaymentRate: 30,
-  loanType: 'commercial',
-  loanYears: 30,
-  repayType: 'equalInterest',
-  totalPrice: 200,
+  annualRate: DEFAULT_RATES.fund,
+  downPaymentRate: 50,
+  loanType: 'fund',
+  loanYears: 20,
+  repayType: 'equalPrincipal',
+  totalPrice: 100,
 };
 
 const moneyFormatter = new Intl.NumberFormat('zh-CN', {

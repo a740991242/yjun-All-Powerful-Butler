@@ -17,11 +17,11 @@ describe('房贷计算', () => {
         ...DEFAULT_MORTGAGE,
         repayType,
         amountMode: 'principal',
-        principalAmount: 140,
+        principalAmount: 50,
         totalPrice: Number.NaN,
         downPaymentRate: Number.NaN,
       });
-      expect(actual.loanAmount).toBe(1_400_000);
+      expect(actual.loanAmount).toBe(500_000);
       expect(actual.downPayment).toBeNull();
       expect(actual.details).toEqual(expected.details);
       expect(actual.totalPayment).toBe(expected.totalPayment);
@@ -40,12 +40,12 @@ describe('房贷计算', () => {
     },
   );
 
-  it('默认 200 万房价、30% 首付生成 360 期明细，本金和利息与汇总相符', () => {
+  it('默认 100 万房价、50% 首付生成 240 期明细，本金和利息与汇总相符', () => {
     const result = calculateMortgage(DEFAULT_MORTGAGE);
-    expect(result.loanAmount).toBe(1_400_000);
-    expect(result.downPayment).toBe(600_000);
-    expect(result.details).toHaveLength(360);
-    expect(result.firstMonthlyPayment).toBeCloseTo(5978.23, 2);
+    expect(result.loanAmount).toBe(500_000);
+    expect(result.downPayment).toBe(500_000);
+    expect(result.details).toHaveLength(240);
+    expect(result.firstMonthlyPayment).toBeCloseTo(3166.67, 2);
     expect(
       result.details.reduce((sum, row) => sum + row.principal, 0),
     ).toBeCloseTo(result.loanAmount, 5);
@@ -60,13 +60,14 @@ describe('房贷计算', () => {
       ...DEFAULT_MORTGAGE,
       repayType: 'equalPrincipal',
     });
-    expect(result.firstMonthlyPayment).toBeCloseTo(7505.56, 2);
-    expect(result.totalInterest).toBeCloseTo(652_808.33, 2);
+    expect(result.firstMonthlyPayment).toBeCloseTo(3166.67, 2);
+    expect(result.totalInterest).toBeCloseTo(130_541.67, 2);
     expect(result.lastMonthlyPayment).toBeLessThan(result.firstMonthlyPayment);
     for (const row of result.details)
-      expect(row.principal).toBeCloseTo(result.loanAmount / 360, 5);
+      expect(row.principal).toBeCloseTo(result.loanAmount / 240, 5);
     expect(result.totalInterest).toBeLessThan(
-      calculateMortgage(DEFAULT_MORTGAGE).totalInterest,
+      calculateMortgage({ ...DEFAULT_MORTGAGE, repayType: 'equalInterest' })
+        .totalInterest,
     );
     expect(result.details.at(-1)?.remainingPrincipal).toBe(0);
   });
@@ -94,8 +95,9 @@ describe('房贷计算', () => {
     const result = calculateMortgage({
       ...DEFAULT_MORTGAGE,
       annualRate: 1e-12,
+      repayType: 'equalInterest',
     });
-    expect(result.firstMonthlyPayment).toBeCloseTo(result.loanAmount / 360, 5);
+    expect(result.firstMonthlyPayment).toBeCloseTo(result.loanAmount / 240, 5);
     expect(result.totalInterest).toBeGreaterThanOrEqual(0);
   });
 
