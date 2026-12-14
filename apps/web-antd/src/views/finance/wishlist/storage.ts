@@ -16,7 +16,8 @@ import {
   validateTargets,
 } from './model';
 
-export const WISHLIST_KEY = 'all-in-one-butler:finance:wishlist:v14';
+const V14_KEY = 'all-in-one-butler:finance:wishlist:v14';
+export const WISHLIST_KEY = 'all-in-one-butler:finance:wishlist:v15';
 const V13_KEY = 'all-in-one-butler:finance:wishlist:v13';
 export const WISHLIST_CHANGED = 'finance:wishlist-changed';
 const V12_KEY = 'all-in-one-butler:finance:wishlist:v12';
@@ -198,6 +199,15 @@ export function readWishlist(storage: Pick<Storage, 'getItem'>) {
   const current = storage.getItem(WISHLIST_KEY);
   if (current !== null)
     return { targets: validateTargets(JSON.parse(current)), needsSave: false };
-  const previous = readPreviousWishlist(storage);
-  return { targets: upgradeV14Targets(previous.targets), needsSave: true };
+  const v14 = storage.getItem(V14_KEY);
+  const saved =
+    v14 === null
+      ? upgradeV14Targets(readPreviousWishlist(storage).targets)
+      : validateTargets(JSON.parse(v14));
+  const additions = defaults().filter(
+    (target) =>
+      ['600977', '603103'].includes(target.code) &&
+      !saved.some((row) => row.code === target.code),
+  );
+  return { targets: [...saved, ...additions], needsSave: true };
 }

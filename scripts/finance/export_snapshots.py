@@ -70,7 +70,10 @@ for stock in stocks:
     stock.update(by_code[stock['code']])
     apply_annual_dividend(stock, annual.get(stock['code']), price_date)
 write('stocks.json', dict(updatedAt=metrics['fetchedAt'], rangeStart=metrics['rangeStart'],
-                          rangeEnd=metrics['rangeEnd'], stocks=stocks))
+                          rangeEnd=metrics['rangeEnd'], stocks=stocks,
+                          wishlistQuotes=[dict(code=code, price=closes.get(code),
+                                               priceDate=price_date if code in closes else None)
+                                         for code in ['603103'] if code not in existing]))
 if args.stocks_only:
     print(f'Exported {len(stocks)} stocks; ETF snapshots unchanged.')
     raise SystemExit(0)

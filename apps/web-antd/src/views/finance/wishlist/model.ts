@@ -38,6 +38,8 @@ export const catalog = [
   { code: '601868', name: '中国能建', kind: 'stock', price: 2 },
   { code: '601857', name: '中国石油', kind: 'stock', price: 8.6 },
   { code: '601899', name: '紫金矿业', kind: 'stock', price: 18 },
+  { code: '603103', name: '横店影视', kind: 'stock', price: 13 },
+  { code: '600977', name: '中国电影', kind: 'stock', price: 12 },
 ] as const;
 export function defaults(): Target[] {
   return catalog.map((item) => {
@@ -54,6 +56,7 @@ export function defaults(): Target[] {
         '600377',
         '600690',
         '600887',
+        '600977',
         '601166',
         '601169',
         '601229',

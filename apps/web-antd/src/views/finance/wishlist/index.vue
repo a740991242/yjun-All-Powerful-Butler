@@ -193,8 +193,11 @@ async function load(force = false) {
   }
   const next: Record<string, Quote> = {};
   const results = await Promise.allSettled([
-    snapshot<{ stocks: Stock[] }>('stocks').then((data) => {
-      for (const stock of data.stocks)
+    snapshot<{
+      stocks: Stock[];
+      wishlistQuotes?: Pick<Stock, 'code' | 'price' | 'priceDate'>[];
+    }>('stocks').then((data) => {
+      for (const stock of [...data.stocks, ...(data.wishlistQuotes ?? [])])
         if (catalog.some((s) => s.code === stock.code && s.kind === 'stock'))
           next[stock.code] = { price: stock.price, date: stock.priceDate };
     }),

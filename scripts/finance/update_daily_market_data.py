@@ -89,12 +89,12 @@ def secid(code):
     return f"{market(code)}.{code}"
 
 
-def fetch_kline(code, start, end, attempts=5):
+def fetch_kline(code, start, end, attempts=5, *, security_id=None):
     payload = json.loads(
         request_bytes(
             KLINE_URL,
             {
-                "secid": secid(code),
+                "secid": security_id or secid(code),
                 "fields1": "f1,f2,f3,f4,f5,f6",
                 "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
                 "klt": "101",
@@ -179,7 +179,9 @@ def fetch_ths_kline(code, start, end):
 
 def fetch_index_dates(start, end):
     try:
-        rows = fetch_kline("000001", start, end, attempts=1)
+        rows = fetch_kline("000001", start, end, attempts=1, security_id=INDEX_CODE)
+        if not any(start < row["date"] <= end for row in rows):
+            raise ValueError("No new index bars from primary source")
     except Exception:
         payload = json.loads(
             request_bytes(
@@ -189,7 +191,7 @@ def fetch_index_dates(start, end):
             )
         )
         rows = [{"date": row["day"]} for row in payload]
-    return [row["date"] for row in rows if row["date"] > start]
+    return [row["date"] for row in rows if start < row["date"] <= end]
 
 
 def fetch_sina_page(page, node="hs_a"):
@@ -544,10 +546,11 @@ def update_etfs(source, trading_dates, collected_at, provider, sina_rows):
         )
         text = re.sub(rf"^\| {re.escape(code)} \| .*$", summary, text, count=1, flags=re.M)
         if new_rows:
+            primary = "同花顺" if provider == "ths" else "东方财富"
             note = (
                 f"> {min(row['date'] for row in new_rows)}"
                 f"{'—' + max(row['date'] for row in new_rows) if len(new_rows) > 1 else ''}："
-                "东方财富不复权日 K。"
+                f"{primary}不复权日 K，末交易日优先采用可用的新浪收盘快照。"
             )
             text = text.replace("## 数据\n\n", f"## 数据\n\n{note}\n\n", 1)
         path.write_text(text)

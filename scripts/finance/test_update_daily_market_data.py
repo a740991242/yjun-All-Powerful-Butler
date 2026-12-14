@@ -5,6 +5,14 @@ import update_daily_market_data as market
 
 
 class DailyMarketDataTest(unittest.TestCase):
+    def test_index_dates_use_shanghai_index_and_bound_backup_dates(self):
+        payload = b'[{"day":"2026-12-11"},{"day":"2026-12-14"},{"day":"2026-12-15"}]'
+        with patch.object(market, "fetch_kline", return_value=[]) as fetch:
+            with patch.object(market, "request_bytes", return_value=payload):
+                dates = market.fetch_index_dates("2026-12-11", "2026-12-14")
+        self.assertEqual(fetch.call_args.kwargs["security_id"], "1.000001")
+        self.assertEqual(dates, ["2026-12-14"])
+
     def test_ths_rows_include_price_amount_and_turnover(self):
         body = (
             'quotebridge({"data":"'

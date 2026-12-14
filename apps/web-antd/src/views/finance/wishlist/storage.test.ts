@@ -3,13 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { defaults, evaluate } from './model';
 import { heartTier, readWishlist, WISHLIST_KEY } from './storage';
 
-const resourceTargets = () =>
-  defaults().filter((row) => ['601857', '601899'].includes(row.code));
+const resourceAndFilmTargets = () =>
+  defaults().filter((row) =>
+    ['600977', '601857', '601899', '603103'].includes(row.code),
+  );
 
 const latestTargets = () => [
   defaults().find((row) => row.code === '601888'),
   defaults().find((row) => row.code === '601868'),
-  ...resourceTargets(),
+  ...resourceAndFilmTargets(),
 ];
 
 const requestedBanks = () => [
@@ -129,6 +131,8 @@ describe('v3 wishlist migration', () => {
       '601868',
       '601857',
       '601899',
+      '603103',
+      '600977',
     ]);
     for (const target of upgraded.targets.filter(
       (row) => row.rule === 'atMost',
@@ -615,7 +619,7 @@ describe('v12 China Tourism and Energy Engineering target migration', () => {
       note: 'personal',
     };
     expect(migrate([unrelated])).toEqual({
-      targets: [unrelated, tourism(), energy(), ...resourceTargets()],
+      targets: [unrelated, tourism(), energy(), ...resourceAndFilmTargets()],
       needsSave: true,
     });
   });
@@ -638,7 +642,7 @@ describe('v12 China Tourism and Energy Engineering target migration', () => {
       targets: [
         { ...customTourism, price: 50, rule: 'atMost' },
         { ...customEnergy, price: 2, rule: 'atMost' },
-        ...resourceTargets(),
+        ...resourceAndFilmTargets(),
       ],
       needsSave: true,
     });
@@ -664,7 +668,10 @@ describe('v13 removed target migration', () => {
         { code: '601818', price: 2.9, rule: 'atMost', near: 3, note: '' },
         preserved,
       ]),
-    ).toEqual({ targets: [preserved, ...resourceTargets()], needsSave: true });
+    ).toEqual({
+      targets: [preserved, ...resourceAndFilmTargets()],
+      needsSave: true,
+    });
   });
 });
 
@@ -679,6 +686,7 @@ it('migrates v13 once while retaining notes, proximity, and unrelated deletions'
   expect(migrated.targets).toEqual([
     { ...saved[0], price: 8.6, rule: 'atMost' },
     defaults().find((row) => row.code === '601899'),
+    ...defaults().filter((row) => ['600977', '603103'].includes(row.code)),
   ]);
   const edited = migrated.targets
     .filter((row) => row.code !== '601857')
@@ -688,4 +696,24 @@ it('migrates v13 once while retaining notes, proximity, and unrelated deletions'
       getItem: (key) => (key === WISHLIST_KEY ? JSON.stringify(edited) : null),
     }),
   ).toEqual({ targets: edited, needsSave: false });
+});
+
+it('adds the two film targets to v14 while preserving personal edits and deletions', () => {
+  const saved = {
+    code: '601899',
+    price: 16,
+    rule: 'below',
+    near: 1,
+    note: '自定',
+  };
+  const result = readWishlist({
+    getItem: (key) => (key.endsWith(':v14') ? JSON.stringify([saved]) : null),
+  });
+  expect(result).toEqual({
+    targets: [
+      saved,
+      ...defaults().filter((row) => ['600977', '603103'].includes(row.code)),
+    ],
+    needsSave: true,
+  });
 });

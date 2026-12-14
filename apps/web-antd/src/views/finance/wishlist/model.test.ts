@@ -16,10 +16,14 @@ describe('wishlist targets', () => {
     note: '',
   };
   const quote = (price: number, date = '2026-09-16') => ({ price, date });
-  it('preserves the 28 user targets and the strict boundary', () => {
+  it('preserves the 30 user targets and the strict boundary', () => {
     const all = defaults();
     expect(validateTargets(all)).toEqual(all);
-    expect(all).toHaveLength(28);
+    expect(all).toHaveLength(30);
+    expect(all.find((t) => t.code === '603103')).toMatchObject({
+      price: 13,
+      rule: 'around',
+    });
     expect(all.find((t) => t.code === '600900')?.rule).toBe('below');
     expect(all.find((t) => t.code === '510210')?.note).toContain('3750');
   });
@@ -42,6 +46,7 @@ describe('wishlist targets', () => {
       ['601868', 2],
       ['601857', 8.6],
       ['601899', 18],
+      ['600977', 12],
     ] as const;
     const all = defaults();
     for (const [code, price] of requested)
