@@ -120,8 +120,26 @@ describe('房贷计算', () => {
 });
 
 describe('个税累计预扣计算', () => {
-  it('保留原 HTML 默认结果：六月个税 90 元，税后工资 8910 元', () => {
-    expect(calculateIncomeTax(DEFAULT_INCOME_TAX)).toEqual({
+  const juneExample = {
+    insurance: 1000,
+    month: 6,
+    salary: 10_000,
+    special: 1000,
+    threshold: 5000,
+  };
+
+  it('默认使用预设金额和本地当前月份', () => {
+    expect({ ...DEFAULT_INCOME_TAX }).toEqual({
+      insurance: 2596,
+      month: new Date().getMonth() + 1,
+      salary: 25_000,
+      special: 4600,
+      threshold: 5000,
+    });
+  });
+
+  it('六月个税 90 元，税后工资 8910 元', () => {
+    expect(calculateIncomeTax(juneExample)).toEqual({
       afterTaxSalary: 8910,
       currentTax: 90,
       month: 6,
@@ -136,7 +154,7 @@ describe('个税累计预扣计算', () => {
 
   it('一月没有此前已缴税，低于减除费用不产生负税额', () => {
     const result = calculateIncomeTax({
-      ...DEFAULT_INCOME_TAX,
+      ...juneExample,
       month: 1,
       salary: 3000,
     });
@@ -170,7 +188,7 @@ describe('个税累计预扣计算', () => {
   );
 
   it('跨越税率档位时，当月税额正确，全年各月税额合计等于累计税额', () => {
-    const input = { ...DEFAULT_INCOME_TAX, salary: 20_000 };
+    const input = { ...juneExample, salary: 20_000 };
     const march = calculateIncomeTax({ ...input, month: 3 });
     expect(march.currentTax).toBeCloseTo(600, 6);
     const sum = Array.from(

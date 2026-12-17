@@ -148,6 +148,7 @@ watch(
                   "
                   class="w-full"
                   :min="0"
+                  :precision="2"
                   :step="0.01"
                   :addon-after="$t('tools.common.monthlyCny')"
                 />
@@ -163,6 +164,7 @@ watch(
                   "
                   class="w-full"
                   :min="0"
+                  :precision="2"
                   :step="0.01"
                   :addon-after="$t('tools.common.monthlyCny')"
                 />
@@ -179,6 +181,7 @@ watch(
                   "
                   class="w-full"
                   :min="0"
+                  :precision="2"
                   :step="0.01"
                   :addon-after="$t('tools.common.monthlyCny')"
                 />
@@ -195,6 +198,7 @@ watch(
                   "
                   class="w-full"
                   :min="0"
+                  :precision="2"
                   :step="0.01"
                   :addon-after="$t('tools.common.monthlyCny')"
                 />

@@ -158,10 +158,12 @@ export interface IncomeTaxInput {
 }
 
 export const DEFAULT_INCOME_TAX: IncomeTaxInput = {
-  insurance: 1000,
-  month: 6,
-  salary: 10_000,
-  special: 1000,
+  insurance: 2596,
+  get month() {
+    return new Date().getMonth() + 1;
+  },
+  salary: 25_000,
+  special: 4600,
   threshold: 5000,
 };
 
